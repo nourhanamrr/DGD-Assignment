@@ -125,4 +125,4 @@ How do we integrate reusable enemy pools into the main arena while correctly res
 
 ## AI Usage
 
-I used ChatGPT to assist with understanding,explaining  object pooling, implementation guidance, debugging and organizing the documentation. I tested the demo in Unity.
+I used ChatGPT to assist with understanding,explaining  object pooling,  guidance, debugging . 
