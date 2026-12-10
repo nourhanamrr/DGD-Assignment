@@ -1,128 +1,138 @@
-# Inner Fight – Enemy Waves with Object Pooling
+# Fixed Camera Controller
 
-**Studio 3 – Research and Demo 2**
+**Studio 3 – Research and Demo 1 · Zeina · Inner Fight**
 
-**By:** Nourhan Amr El Shorbagy
+A 3D character controller for fixed cameras, built in Unity 6.3 with the Input System
+package and 3D physics. Greybox only: cubes and a capsule.
 
-## Overview
+**Research question:** How do you make Mia walk, jump short or long, dash and push a
+desk, with controls that follow a fixed corner camera?
 
-For this demo, I worked on the enemy spawning system for Inner Fight. My goal was to create an arena where enemies appear in waves, warn the player before spawning, and reuse enemies instead of repeatedly creating and destroying them.
+**Link to our game:** this is Mia's moveset, which every room in the tutorial depends on.
 
-## Technical Research
+## What I tried and what works
 
-### What is object pooling?
+| Feature | How it works | Status |
+|---|---|---|
+| Walk | Mia moves relative to the fixed camera. W moves her away from the camera, flattened onto the floor. | Works |
+| Jump | Tap for a short jump, hold for a long one. Her upward speed is cut when the button is released early. A raycast checks for ground. | Works |
+| Dash | A short burst in the current move direction, with a duration timer and a cooldown timer. | Works |
+| Push and pull | Hold E next to a desk and it moves with Mia. Desks are locked (kinematic) unless held. | Works |
+| Camera cut | Walking into a zone cuts to that room's camera. | Works |
+| Desk puzzle | Dragging a desk onto a floor marker snaps it into place, plays a sound and locks it. Three locked desks make part of the wall sink. | Works |
+| Hints | "Press E to grab" and "Press Space to jump" each appear once, near a desk or a step. | Works |
 
-Object pooling is a technique that allows existing game objects to be reused. Instead of destroying an enemy when it is defeated, it can be deactivated and returned to a pool. When another enemy is needed, the system can activate an existing one.
+### Answers to the research questions
 
-This is useful for Inner Fight because enemies spawn repeatedly throughout the arena.
+- **Movement relative to the camera:** I take the camera's forward and right directions,
+  set their y to 0 so they lie flat on the floor, and normalize them. W and S use the
+  forward direction; A and D use the right direction.
+- **Short and long jump:** a jump sets Mia's upward speed. If the button is released
+  while she is still rising, that speed is multiplied by Jump Cut Multiplier.
+- **Dash with a cooldown:** two timers count down with `Time.deltaTime`. One is the
+  length of the dash and the other is the wait before the next dash.
+- **Pushing an object:** while E is held, the desk is given the same velocity as Mia,
+  so it works for pushing and pulling.
+- **Not walking back through the door after a cut:** the script tracks two cameras, the
+  one on screen and the one the controls are measured from. After a cut, the controls
+  stay on the previous camera until the move keys are released.
+- **Capsule height and low ceilings:** Mia is a default 2 m capsule and dashing does not
+  change her height, so she needs ceilings higher than 2 m.
 
-### How does Unity's ObjectPool work?
+### Problems I solved
 
-Unity provides an ObjectPool class that manages reusable objects through functions such as Get() and Release(). Get retrieves an available object, while Release returns it to the pool.
+- **Pulling failed at first.** Floor friction made the desk fall behind Mia until she let
+  go. I gave desks a zero-friction material and locked them unless held.
+- **Mia stuck to walls in mid-air.** Her collider needed the same zero-friction material.
+- **The camera stayed wrong at doorways.** Zones need a gap of about 1.5 m between them,
+  because Mia is 1 m wide and could stand in two zones at once.
 
-For my demo, I used a custom EnemyPool script to manage enemy reuse and track how many enemies were created and reused.
+### Known limits
 
-### How should an enemy be reset?
+- Mia does not turn to face her move direction.
+- She cannot dash while standing still, because a dash needs a direction.
+- She cannot jump while hanging over a ledge. The ground check is one ray from her centre.
+- Camera changes are hard cuts, with no blend.
 
-Before reusing an enemy, its position and relevant gameplay states should be reset. In the final game, this should also include health, movement, attack states and timers.
+## How to use this sample (for teammates)
 
-### How are waves connected?
+Open `GreyboxTest` in `Assets/Research/FixedCameraController/` and press Play.
 
-The WaveManager controls the order of the waves. Each wave must be cleared before the next one begins. This prevents different waves from overlapping unintentionally.
+**Controls:** WASD to move, Space to jump, Left Shift to dash, hold E to grab.
 
-### Alternative spawning technique
+To reuse the scripts in another scene:
 
-An alternative is using Instantiate() and Destroy() whenever an enemy spawns or is defeated.
+| Script | Put it on | It needs |
+|---|---|---|
+| `MiaController` | Mia (a capsule) | A Rigidbody with Freeze Rotation X, Y, Z and Continuous collision detection. `MiaNoFriction` on her collider. The starting camera in Camera Transform. Four input actions bound in the Inspector. |
+| `Grabbable` | Each desk | A kinematic Rigidbody, a solid collider with `MiaNoFriction`, and a second, slightly larger trigger collider. |
+| `CameraZone` | One trigger box per room | The room's camera in Zone Camera. Every camera except the first starts switched off. |
+| `DeskTarget` | One trigger box per floor marker | An Audio Source with the lock sound, the wall piece in Door, and the same height (Y) as the desks. |
+| `DeskDoor` | The wall piece that sinks | Nothing else. |
+| `HintZone` | Each desk and each step | A trigger collider on the same object, and the hint text in Hint. The text starts switched off. |
 
-This approach is simpler to implement, but repeatedly creating and destroying enemies can introduce additional runtime overhead. Object pooling is more suitable for our arena because enemies are spawned frequently.
+## Inspector values
 
-## Connecting the Research to Inner Fight
+| Script | Value | Setting | What it controls |
+|---|---|---|---|
+| MiaController | Walk Speed | 5 | Walking speed, in metres per second |
+| MiaController | Jump Speed | 6 | Upward speed at the start of a jump. A full jump is about 1.8 m high (calculated) |
+| MiaController | Jump Cut Multiplier | 0.3 | Upward speed is multiplied by this on early release |
+| MiaController | Ground Check Distance | 1.1 | Length of the ground ray from Mia's centre |
+| MiaController | Dash Speed | 12 | Speed during a dash |
+| MiaController | Dash Duration | 0.2 | Seconds. Dash distance is about 2.4 m (speed × duration) |
+| MiaController | Dash Cooldown | 1 | Seconds from the start of one dash to the next |
+| Grabbable | Move Speed | 1.5 | Mia's speed while holding the desk |
+| DeskTarget | Snap Distance | 0.4 | How close a desk must be to lock |
+| DeskDoor | Desks Needed | 3 | Desks to place before the wall moves |
+| DeskDoor | Slide Speed, Slide Time | 3, 2 | The wall sinks speed × time metres |
 
-### Spawn warning
+## Why Rigidbody, and not CharacterController
 
-I implemented a warning shadow that appears on the arena floor three seconds before an enemy spawns. This gives the player time to react and makes enemy spawning more predictable.
+| | Rigidbody (used here) | CharacterController |
+|---|---|---|
+| Gravity | Applied by physics | I would write it myself |
+| Ground check | I wrote a raycast | Built in (`isGrounded`) |
+| Pushing objects | Physics objects react to her | Does not push Rigidbodies without extra code |
+| Walls | Needed a zero-friction material | Slides along walls by default |
 
-### Wave checkpoints
+I chose Rigidbody because the course I learned from uses one, and because desks and Mia
+are then both physics objects.
 
-Each wave acts as a checkpoint. The restart system allows the current wave to be restarted instead of making the player repeat the entire arena.
+## Sources
 
-### Separate enemy pools
+1. Unity Learn, "2D Adventure Game: Robot Repair" (Unity 6). The code follows its
+   patterns: InputAction fields, input in `Update`, physics in `FixedUpdate`, and
+   countdown timers.
+2. Unity Scripting API: https://docs.unity.com/en-us/engine/6000.6/script-reference
+   Pages used:
+   - `Rigidbody.linearVelocity` (moving Mia and the desks)
+   - `Physics.Raycast` (the ground check)
+   - `Transform.forward` (camera-relative movement)
+   - `MonoBehaviour.OnTriggerEnter` (camera zones, grab zones and hints)
 
-I used separate pools for the slow walker and lunger enemies. This makes it easier to manage their different prefabs and eventually their different movement and attack behaviors.
+Lock sound: "Steampunk gadget lock and unlock" by DavidDumaisAudio.
 
-## Implementation
+## Alternative to test next
 
-The two main scripts are:
+**A dedicated camera system instead of my own camera-switching code.**
 
-- **EnemyPool.cs:** Handles enemy creation, activation and reuse.
-- **WaveManager.cs:** Controls wave progression, spawn warnings and restarting the current wave.
+`CameraZone` and `MiaController` switch cameras by turning one camera GameObject off and
+another on. Unity's Cinemachine package is built for this job: one real camera stays on,
+and several virtual cameras each describe a view. Switching means changing which virtual
+camera has priority.
 
-The wave configuration can be adjusted through the Unity Inspector.
+| | My approach (used here) | Cinemachine |
+|---|---|---|
+| Setup per room | A camera, a trigger zone, and the camera switched off at the start | A virtual camera and a trigger that raises its priority |
+| Transition | Hard cut only | Cut or a blend, set in the Inspector |
+| Code | Two short scripts I can explain line by line | Less code, but a package to learn |
+| Controls after a cut | Solved: directions stay until the keys are released | I would still need this fix |
 
-| Wave | Walkers | Lungers | Total |
-|---|---:|---:|---:|
-| Wave 1 | 3 | 0 | 3 |
-| Wave 2 | 3 | 2 | 5 |
-| Wave 3 | 4 | 3 | 7 |
-| Total | 10 | 5 | 15 |
+**What I expect:** less hand-work across the roughly 14 rooms in our level, and smooth
+transitions if we want them. The door problem would not go away, because that is about
+the controls, not the picture.
 
-Warning duration: 3 seconds.
+## How I used AI
 
-Time between waves: 2 seconds.
-
-## Testing and Results
-
-I tested the demo by running all three waves in Unity and observing the enemy creation and reuse messages in the Console.
-
-| Measurement | Result |
-|---|---:|
-| Total enemy spawns | 15 |
-| New enemy instances created | 7 |
-| Enemy instances reused | 8 |
-| Reduction in new enemy creations | 53.3% |
-
-The results show that the pool successfully reused enemies across waves. All three waves were completed successfully.
-
-The reduction refers to the number of enemy instances created, rather than measured frame-rate or memory improvements.
-
-## Demo Screenshots
-
-### Spawn warning
-<img width="618" height="615" alt="Screenshot 2026-12-03 at 1 13 41 AM" src="https://github.com/user-attachments/assets/6f0d1c45-bf6c-4014-a971-b7345eb26da9" />
-### Active enemy wave
-<img width="798" height="792" alt="Screenshot 2026-12-03 at 1 14 12 AM" src="https://github.com/user-attachments/assets/c5285eba-909a-402e-beea-a6e4437e2692" />
-### Wave checkpoint and restart
-<img width="620" height="611" alt="Screenshot 2026-12-03 at 1 14 50 AM" src="https://github.com/user-attachments/assets/53d8756d-7fdb-4996-912b-466a76996c85" />
-### Console results and wave completion
-<img width="578" height="502" alt="Screenshot 2026-12-03 at 1 15 33 AM" src="https://github.com/user-attachments/assets/415bce10-5738-4737-8af7-48dc46cc7ed3" />
-
-## How to Run the Demo
-
-1. Open the project in Unity.
-2. Navigate to Assets/Nourhan_WaveDemo.
-3. Open the demo scene.
-4. Enter Play Mode.
-5. Observe the spawn warnings and enemy waves.
-6. Clear the enemies to progress through the waves.
-7. Test the restart system and check the Console for pooling results.
-
-## Next Step
-
-I would like to compare the custom pooling system with Unity's built-in ObjectPool class using the same wave configuration.
-
-I would also use the Unity Profiler to compare object creation, garbage collection and frame performance.
-
-**Question for the team's How do I list:**
-
-How do we integrate reusable enemy pools into the main arena while correctly resetting each enemy's health, movement and attack behavior?
-
-## References
-
-- Unity Documentation – ObjectPool: https://docs.unity3d.com/ScriptReference/Pool.ObjectPool_1.html
-- Unity Documentation – GameObject.SetActive: https://docs.unity3d.com/ScriptReference/GameObject.SetActive.html
-- Unity Documentation – Coroutines: https://docs.unity3d.com/Manual/Coroutines.html
-- Unity Documentation – WaitForSeconds: https://docs.unity3d.com/ScriptReference/WaitForSeconds.html
-
-## AI Usage
-
-I used ChatGPT to assist with understanding,explaining  object pooling,  guidance, debugging . 
+I used Claude Code to draft the initial scripts and the first pass of this README, including the comparison tables. From there, I built out the scene in the Unity Editor, set up the input bindings, dialed in the feel of the values, and tested every feature myself. I read through all the code line by line to make sure I understood how everything worked under the hood, rewrote the comments in my own words, and structured the game's core logic and most of its physics.

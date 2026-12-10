@@ -4,7 +4,7 @@
 PlayerSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 28
-  productGUID: c3ef7a12c3f464d32ba446ccb5d8c122
+  productGUID: e1d8b15caa70d134290cdc11972573de
   AndroidProfiler: 0
   AndroidFilterTouchesWhenObscured: 0
   AndroidEnableSustainedPerformanceMode: 0
@@ -13,7 +13,7 @@ PlayerSettings:
   useOnDemandResources: 0
   accelerometerFrequency: 60
   companyName: DefaultCompany
-  productName: Inner Fight
+  productName: fixed-cam-character-controller
   defaultCursor: {fileID: 0}
   cursorHotspot: {x: 0, y: 0}
   m_SplashScreenBackgroundColor: {r: 0.13725491, g: 0.12156863, b: 0.1254902, a: 1}
@@ -850,14 +850,14 @@ PlayerSettings:
   editorAssembliesCompatibilityLevel: 1
   m_RenderingPath: 1
   m_MobileRenderingPath: 1
-  metroPackageName: Inner Fight
+  metroPackageName: fixed-cam-character-controller
   metroPackageVersion: 
   metroCertificatePath: 
   metroCertificatePassword: 
   metroCertificateSubject: 
   metroCertificateIssuer: 
   metroCertificateNotAfter: 0000000000000000
-  metroApplicationDescription: Inner Fight
+  metroApplicationDescription: fixed-cam-character-controller
   wsaImages: {}
   metroTileShortName: 
   metroTileShowName: 0
@@ -926,13 +926,13 @@ PlayerSettings:
   qnxGraphicConfPath: 
   apiCompatibilityLevel: 6
   captureStartupLogs: {}
-  activeInputHandler: 2
+  activeInputHandler: 1
   windowsGamepadBackendHint: 0
-  cloudProjectId: eaa4250a-f2b2-42d8-ba0f-6e36ed5343d0
+  cloudProjectId: fa85c05b-9516-49e6-9de9-f1eb7ee826da
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
-  projectName: Inner Fight
-  organizationId: noury20
+  projectName: fixed-cam-character-controller
+  organizationId: zeinaelsawy04_unity
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0
   hmiLoadingImage: {fileID: 0}
