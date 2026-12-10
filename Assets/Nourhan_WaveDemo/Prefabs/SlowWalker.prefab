@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5203821547673328400}
   - component: {fileID: 3091005495399573388}
   - component: {fileID: 1052740693723689842}
+  - component: {fileID: 1101984050814829184}
   m_Layer: 0
   m_Name: SlowWalker
   m_TagString: Untagged
@@ -127,3 +128,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df2e109ead5aa45b9803497f79ca5990, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaveEnemy
+  maxHealth: 50
+  currentHealth: 0
+--- !u!114 &1101984050814829184
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1764967448909123352}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8803a0721878b41ffab2eff3bcab875e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WalkerBehavior
+  moveSpeed: 1.5
+  attackRange: 1.1
+  attackCooldown: 1
+  damage: 1

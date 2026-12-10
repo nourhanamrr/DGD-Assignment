@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5203821547673328400}
   - component: {fileID: 3091005495399573388}
   - component: {fileID: 1052740693723689842}
+  - component: {fileID: 363881613655138277}
   m_Layer: 0
   m_Name: Lunger
   m_TagString: Untagged
@@ -127,5 +128,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df2e109ead5aa45b9803497f79ca5990, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaveEnemy
-  maxHealth: 150
+  maxHealth: 100
   currentHealth: 0
+--- !u!114 &363881613655138277
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1764967448909123352}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9608529156fcb46bdabb8a31ae5e38ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LungerBehavior
+  moveSpeed: 2.2
+  attackRange: 2
+  warningTime: 0.5
+  lungeDistance: 1.5
+  lungeSpeed: 8
+  recoveryTime: 1
+  damage: 1

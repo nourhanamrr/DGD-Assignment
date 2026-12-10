@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using System.Collections;
 
@@ -90,6 +89,16 @@ public class WaveManager : MonoBehaviour
             }
 
             waveStatus = "Wave cleared!";
+
+            PlayerHealth player =
+                FindFirstObjectByType<PlayerHealth>();
+
+            if (player != null &&
+                currentWave < walkersPerWave.Length)
+            {
+                player.RestoreComposure();
+            }
+
             Debug.Log("Wave " + currentWave + " cleared!");
 
             yield return new WaitForSeconds(timeBetweenWaves);

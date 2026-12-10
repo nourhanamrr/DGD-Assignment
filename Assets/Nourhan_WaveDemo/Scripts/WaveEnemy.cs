@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class WaveEnemy : MonoBehaviour
@@ -20,6 +19,9 @@ public class WaveEnemy : MonoBehaviour
 
     public void TakeDamage(int damage)
     {
+        if (!gameObject.activeInHierarchy || currentHealth <= 0)
+            return;
+
         currentHealth -= damage;
 
         if (currentHealth <= 0)
@@ -27,11 +29,6 @@ public class WaveEnemy : MonoBehaviour
             currentHealth = 0;
             ownerPool.ReturnEnemy(this);
         }
-    }
-
-    void OnMouseDown()
-    {
-        TakeDamage(50);
     }
 
     public bool BelongsTo(EnemyPool pool)
